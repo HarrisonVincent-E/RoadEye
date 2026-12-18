@@ -35,12 +35,6 @@ plate_crops/
 # Violation detection outputs
 violations/
 
-# Model weights and checkpoints
-*.pt
-*.pth
-*.onnx
-*.engine
-*.weights
 
 # YOLO output directories
 runs/
