@@ -1,0 +1,83 @@
+# ==========================================
+# ROADEYE - GIT IGNORE
+# ==========================================
+
+# Python virtual environments
+venv/
+.venv/
+env/
+violation_env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Raw video datasets
+videos/raw/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Extracted frames and generated crops
+frames/
+frames_with_plates/
+vehicle_crops/
+plate_crops/
+
+# Violation detection outputs
+violations/
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+
+# YOLO output directories
+runs/
+wandb/
+
+# Temporary and log files
+*.log
+*.tmp
+*.temp
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Windows and operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Build and distribution files
+build/
+dist/
+*.egg-info/
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# KEEP TRACKED:
+# scripts/
+# metadata/
+# models/ (except model weights)
+# requirements.txt
+# README.md
+# ==========================================
