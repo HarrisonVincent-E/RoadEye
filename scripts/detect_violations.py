@@ -8,6 +8,8 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 
 FRAMES_DIR = BASE_DIR / "frames"
 VIOLATIONS_DIR = BASE_DIR / "violations"
+ANNOTATED_DIR = VIOLATIONS_DIR / "annotated_frames"
+VEHICLE_CROPS_DIR = VIOLATIONS_DIR / "vehicle_crops"
 METADATA_DIR = BASE_DIR / "metadata"
 
 TRAFFIC_MODEL_PATH = BASE_DIR / "models" / "yolov8s.pt"
@@ -21,8 +23,10 @@ PERSON_CONFIDENCE = 0.40
 HELMET_CONFIDENCE = 0.25
 
 TRIPLE_RIDING_THRESHOLD = 3
+CROP_MARGIN = 0.15
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
+
 
 def expand_box(box, width, height, margin=0.05):
     x1, y1, x2, y2 = box
@@ -35,6 +39,7 @@ def expand_box(box, width, height, margin=0.05):
         min(width, int(x2 + box_width * margin)),
         min(height, int(y2 + box_height * margin))
     )
+
 
 def calculate_overlap(person_box, motorcycle_box):
     px1, py1, px2, py2 = person_box
@@ -50,7 +55,21 @@ def calculate_overlap(person_box, motorcycle_box):
 
     return intersection / person_area
 
+
+def box_center_inside(inner_box, outer_box):
+    x1, y1, x2, y2 = inner_box
+    ox1, oy1, ox2, oy2 = outer_box
+
+    center_x = (x1 + x2) / 2
+    center_y = (y1 + y2) / 2
+
+    return ox1 <= center_x <= ox2 and oy1 <= center_y <= oy2
+
+
 def main():
+    if not FRAMES_DIR.exists():
+        raise FileNotFoundError(FRAMES_DIR)
+
     if not TRAFFIC_MODEL_PATH.exists():
         raise FileNotFoundError(TRAFFIC_MODEL_PATH)
 
@@ -63,7 +82,8 @@ def main():
     print("Traffic classes:", traffic_model.names)
     print("Helmet classes:", helmet_model.names)
 
-    VIOLATIONS_DIR.mkdir(parents=True, exist_ok=True)
+    ANNOTATED_DIR.mkdir(parents=True, exist_ok=True)
+    VEHICLE_CROPS_DIR.mkdir(parents=True, exist_ok=True)
     METADATA_DIR.mkdir(parents=True, exist_ok=True)
 
     records = []
@@ -82,8 +102,11 @@ def main():
         if not image_files:
             continue
 
-        output_folder = VIOLATIONS_DIR / video_folder.name
-        output_folder.mkdir(parents=True, exist_ok=True)
+        annotated_folder = ANNOTATED_DIR / video_folder.name
+        crops_folder = VEHICLE_CROPS_DIR / video_folder.name
+
+        annotated_folder.mkdir(parents=True, exist_ok=True)
+        crops_folder.mkdir(parents=True, exist_ok=True)
 
         print(f"\nProcessing {video_folder.name}: {len(image_files)} frames")
 
@@ -109,6 +132,7 @@ def main():
 
             motorcycle_boxes = []
             person_boxes = []
+            helmet_boxes = []
 
             annotated = traffic_result.plot()
 
@@ -124,9 +148,6 @@ def main():
                     elif class_id == PERSON_CLASS and confidence >= PERSON_CONFIDENCE:
                         person_boxes.append(coordinates)
 
-            helmet_count = 0
-            nohelmet_count = 0
-
             if helmet_result.boxes is not None:
                 for box in helmet_result.boxes:
                     class_id = int(box.cls[0])
@@ -135,89 +156,124 @@ def main():
 
                     class_name = helmet_model.names[class_id].lower()
 
-                    if class_name == "helmet":
-                        helmet_count += 1
-                        color = (0, 255, 0)
-
-                    elif class_name == "nohelmet":
-                        nohelmet_count += 1
-                        color = (0, 0, 255)
-
-                    else:
+                    if class_name not in {"helmet", "nohelmet"}:
                         continue
 
-                    x1, y1, x2, y2 = map(int, coordinates)
+                    helmet_boxes.append({
+                        "box": coordinates,
+                        "class": class_name,
+                        "confidence": confidence
+                    })
 
-                    cv2.rectangle(
-                        annotated,
-                        (x1, y1),
-                        (x2, y2),
-                        color,
-                        2
-                    )
+            frame_violations = []
 
-                    cv2.putText(
-                        annotated,
-                        f"{class_name} {confidence:.2f}",
-                        (x1, max(20, y1 - 8)),
-                        cv2.FONT_HERSHEY_SIMPLEX,
-                        0.6,
-                        color,
-                        2
-                    )
-
-            violations = []
-
-            if motorcycle_boxes and nohelmet_count > helmet_count:
-                violations.append("NO_HELMET")
-
-            triple_riding_detected = False
-
-            for motorcycle_box in motorcycle_boxes:
-                expanded_box = expand_box(
+            for motorcycle_index, motorcycle_box in enumerate(motorcycle_boxes, start=1):
+                motorcycle_area = expand_box(
                     motorcycle_box,
                     width,
                     height
                 )
 
+                associated_helmet_boxes = [
+                    item for item in helmet_boxes
+                    if box_center_inside(item["box"], motorcycle_area)
+                ]
+
+                nohelmet_count = sum(
+                    item["class"] == "nohelmet"
+                    for item in associated_helmet_boxes
+                )
+
+                helmet_count = sum(
+                    item["class"] == "helmet"
+                    for item in associated_helmet_boxes
+                )
+
                 rider_count = sum(
-                    calculate_overlap(person_box, expanded_box) > 0.50
+                    calculate_overlap(person_box, motorcycle_area) > 0.50
                     for person_box in person_boxes
                 )
 
+                violations = []
+
+                if nohelmet_count > helmet_count and nohelmet_count > 0:
+                    violations.append("NO_HELMET")
+
                 if rider_count >= TRIPLE_RIDING_THRESHOLD:
-                    triple_riding_detected = True
-                    break
+                    violations.append("TRIPLE_RIDING")
 
-            if triple_riding_detected:
-                violations.append("TRIPLE_RIDING")
+                if not violations:
+                    continue
 
-            if violations:
-                label = " + ".join(violations)
+                frame_violations.append({
+                    "motorcycle_index": motorcycle_index,
+                    "box": motorcycle_box,
+                    "violations": violations,
+                    "helmet_count": helmet_count,
+                    "nohelmet_count": nohelmet_count,
+                    "rider_count": rider_count
+                })
 
-                cv2.putText(
-                    annotated,
-                    label,
-                    (20, 40),
-                    cv2.FONT_HERSHEY_SIMPLEX,
-                    1,
-                    (0, 0, 255),
-                    3
-                )
+            if frame_violations:
+                for item in frame_violations:
+                    motorcycle_box = item["box"]
 
-                output_path = output_folder / image_path.name
+                    crop_box = expand_box(
+                        motorcycle_box,
+                        width,
+                        height,
+                        CROP_MARGIN
+                    )
 
-                if cv2.imwrite(str(output_path), annotated):
+                    x1, y1, x2, y2 = crop_box
+                    vehicle_crop = image[y1:y2, x1:x2]
+
+                    crop_name = (
+                        f"{image_path.stem}_vehicle_"
+                        f"{item['motorcycle_index']:02d}.jpg"
+                    )
+
+                    crop_path = crops_folder / crop_name
+
+                    if vehicle_crop.size == 0:
+                        continue
+
+                    if not cv2.imwrite(str(crop_path), vehicle_crop):
+                        continue
+
+                    label = " + ".join(item["violations"])
+
+                    cv2.rectangle(
+                        annotated,
+                        (int(motorcycle_box[0]), int(motorcycle_box[1])),
+                        (int(motorcycle_box[2]), int(motorcycle_box[3])),
+                        (0, 0, 255),
+                        3
+                    )
+
+                    cv2.putText(
+                        annotated,
+                        label,
+                        (int(motorcycle_box[0]), max(25, int(motorcycle_box[1]) - 10)),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.65,
+                        (0, 0, 255),
+                        2
+                    )
+
                     records.append({
                         "video_folder": video_folder.name,
                         "frame_name": image_path.name,
-                        "violation_types": ", ".join(violations),
-                        "motorcycle_count": len(motorcycle_boxes),
-                        "person_count": len(person_boxes),
-                        "helmet_count": helmet_count,
-                        "nohelmet_count": nohelmet_count,
-                        "output_path": str(output_path.relative_to(BASE_DIR))
+                        "motorcycle_index": item["motorcycle_index"],
+                        "violation_types": ", ".join(item["violations"]),
+                        "rider_count": item["rider_count"],
+                        "helmet_count": item["helmet_count"],
+                        "nohelmet_count": item["nohelmet_count"],
+                        "vehicle_crop": str(crop_path.relative_to(BASE_DIR))
                     })
+
+                annotated_path = annotated_folder / image_path.name
+                cv2.imwrite(str(annotated_path), annotated)
 
             if index % 100 == 0 or index == len(image_files):
                 print(f"Processed {index}/{len(image_files)} frames")
@@ -227,12 +283,12 @@ def main():
     fieldnames = [
         "video_folder",
         "frame_name",
+        "motorcycle_index",
         "violation_types",
-        "motorcycle_count",
-        "person_count",
+        "rider_count",
         "helmet_count",
         "nohelmet_count",
-        "output_path"
+        "vehicle_crop"
     ]
 
     with open(csv_path, "w", newline="", encoding="utf-8") as file:
@@ -241,9 +297,11 @@ def main():
         writer.writerows(records)
 
     print("\nViolation detection completed.")
-    print(f"Frames containing violations: {len(records)}")
-    print(f"Results saved to: {VIOLATIONS_DIR}")
-    print(f"Metadata saved to: {csv_path}")
+    print(f"Violating motorcycles: {len(records)}")
+    print(f"Annotated frames: {ANNOTATED_DIR}")
+    print(f"Vehicle crops: {VEHICLE_CROPS_DIR}")
+    print(f"Metadata: {csv_path}")
+
 
 if __name__ == "__main__":
     main()

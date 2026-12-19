@@ -8,12 +8,12 @@ from ultralytics import YOLO
 
 BASE_DIR = Path(r"D:\GitHub\RoadEye")
 
-INPUT_DIR = BASE_DIR / "frames"
-ANNOTATED_DIR = BASE_DIR / "frames_with_plates"
+INPUT_DIR = BASE_DIR / "violations" / "vehicle_crops"
+ANNOTATED_DIR = BASE_DIR / "violations" / "annotated_vehicle_crops"
 CROPS_DIR = BASE_DIR / "plate_crops"
 METADATA_DIR = BASE_DIR / "metadata"
 
-MODEL_PATH = BASE_DIR / "models" / "license_plate_detector.pt"
+MODEL_PATH = BASE_DIR / "models" / "INPD_more_accuracy_n.pt"
 
 CONFIDENCE = 0.25
 IMAGE_SIZE = 960
@@ -27,10 +27,7 @@ IMAGE_EXTENSIONS = {
 
 def get_video_folders():
     return sorted(
-        [
-            folder for folder in INPUT_DIR.iterdir()
-            if folder.is_dir()
-        ],
+        [folder for folder in INPUT_DIR.iterdir() if folder.is_dir()],
         key=lambda folder: folder.name.lower()
     )
 
@@ -65,18 +62,17 @@ def create_crop(image, box):
     return image[y1:y2, x1:x2].copy()
 
 
-def process_frame(
+def process_vehicle_crop(
     image_path,
     video_folder,
     model,
-    csv_writer,
-    crop_counter
+    csv_writer
 ):
     image = cv2.imread(str(image_path))
 
     if image is None:
         print(f"Could not read: {image_path}")
-        return crop_counter
+        return 0
 
     results = model.predict(
         source=image,
@@ -85,13 +81,11 @@ def process_frame(
         verbose=False
     )
 
-    result = results[0]
     annotated_image = image.copy()
-
     detections = []
 
-    if result.boxes is not None:
-        for detection in result.boxes:
+    if results[0].boxes is not None:
+        for index, detection in enumerate(results[0].boxes, start=1):
             confidence = float(detection.conf[0])
 
             x1, y1, x2, y2 = (
@@ -102,26 +96,17 @@ def process_frame(
                 .tolist()
             )
 
-            crop = create_crop(
-                image,
-                [x1, y1, x2, y2]
-            )
+            crop = create_crop(image, [x1, y1, x2, y2])
 
             if crop is None:
                 continue
 
-            crop_counter += 1
-
             crop_filename = (
-                f"{image_path.stem}_plate_{crop_counter:03d}.jpg"
+                f"{image_path.stem}_plate_{index:03d}.jpg"
             )
 
             crop_path = CROPS_DIR / video_folder / crop_filename
-
-            crop_path.parent.mkdir(
-                parents=True,
-                exist_ok=True
-            )
+            crop_path.parent.mkdir(parents=True, exist_ok=True)
 
             saved = cv2.imwrite(
                 str(crop_path),
@@ -141,11 +126,9 @@ def process_frame(
                 2
             )
 
-            label = f"Plate: {confidence:.2f}"
-
             cv2.putText(
                 annotated_image,
-                label,
+                f"Plate: {confidence:.2f}",
                 (x1, max(20, y1 - 10)),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.6,
@@ -159,16 +142,11 @@ def process_frame(
                 "y1": y1,
                 "x2": x2,
                 "y2": y2,
-                "crop_path": str(
-                    crop_path.relative_to(BASE_DIR)
-                )
+                "plate_crop": str(crop_path.relative_to(BASE_DIR))
             })
 
     annotated_folder = ANNOTATED_DIR / video_folder
-    annotated_folder.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    annotated_folder.mkdir(parents=True, exist_ok=True)
 
     annotated_path = annotated_folder / image_path.name
 
@@ -182,47 +160,40 @@ def process_frame(
         for detection in detections:
             csv_writer.writerow({
                 "video_folder": video_folder,
-                "source_frame": image_path.name,
+                "source_vehicle_crop": image_path.name,
                 "plate_detected": True,
                 "confidence": detection["confidence"],
                 "x1": detection["x1"],
                 "y1": detection["y1"],
                 "x2": detection["x2"],
                 "y2": detection["y2"],
-                "annotated_frame": str(
+                "annotated_vehicle_crop": str(
                     annotated_path.relative_to(BASE_DIR)
                 ),
-                "plate_crop": detection["crop_path"]
+                "plate_crop": detection["plate_crop"]
             })
     else:
         csv_writer.writerow({
             "video_folder": video_folder,
-            "source_frame": image_path.name,
+            "source_vehicle_crop": image_path.name,
             "plate_detected": False,
             "confidence": "",
             "x1": "",
             "y1": "",
             "x2": "",
             "y2": "",
-            "annotated_frame": str(
+            "annotated_vehicle_crop": str(
                 annotated_path.relative_to(BASE_DIR)
             ),
             "plate_crop": ""
         })
 
-    return crop_counter
+    return len(detections)
 
 
 def main():
-    for folder in [
-        ANNOTATED_DIR,
-        CROPS_DIR,
-        METADATA_DIR
-    ]:
-        folder.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+    for folder in [ANNOTATED_DIR, CROPS_DIR, METADATA_DIR]:
+        folder.mkdir(parents=True, exist_ok=True)
 
     if not INPUT_DIR.exists():
         print(f"Input directory not found: {INPUT_DIR}")
@@ -235,7 +206,7 @@ def main():
     video_folders = get_video_folders()
 
     if not video_folders:
-        print("No numbered video folders found in frames/")
+        print("No video folders found in violations/vehicle_crops/")
         return
 
     print(f"Video folders found: {len(video_folders)}")
@@ -243,29 +214,22 @@ def main():
 
     model = YOLO(str(MODEL_PATH))
 
-    metadata_path = (
-        METADATA_DIR / "plate_detections.csv"
-    )
+    metadata_path = METADATA_DIR / "plate_detections.csv"
 
     fieldnames = [
         "video_folder",
-        "source_frame",
+        "source_vehicle_crop",
         "plate_detected",
         "confidence",
         "x1",
         "y1",
         "x2",
         "y2",
-        "annotated_frame",
+        "annotated_vehicle_crop",
         "plate_crop"
     ]
 
-    total_frames = sum(
-        len(get_images(folder))
-        for folder in video_folders
-    )
-
-    crop_counter = 0
+    total_vehicle_crops = 0
     total_detections = 0
 
     with open(
@@ -287,45 +251,40 @@ def main():
             images = get_images(video_folder_path)
 
             if not images:
-                print(f"No images found in {video_folder}")
+                print(f"No vehicle crops found in {video_folder}")
                 continue
 
-            print(
-                f"\nProcessing video folder: {video_folder}"
-            )
+            print(f"\nProcessing video folder: {video_folder}")
 
-            folder_crop_count = crop_counter
+            folder_detections = 0
 
             for image_path in tqdm(
                 images,
                 desc=f"Video {video_folder}",
-                unit="frame"
+                unit="crop"
             ):
-                previous_count = crop_counter
-
-                crop_counter = process_frame(
+                detections = process_vehicle_crop(
                     image_path,
                     video_folder,
                     model,
-                    writer,
-                    crop_counter
+                    writer
                 )
 
-                total_detections += (
-                    crop_counter - previous_count
-                )
+                total_vehicle_crops += 1
+                total_detections += detections
+                folder_detections += detections
 
             csv_file.flush()
 
             print(
                 f"Folder {video_folder}: "
-                f"{crop_counter - folder_crop_count} "
-                f"plate crops saved"
+                f"{folder_detections} plate detections"
             )
 
     print("\nPlate extraction completed.")
-    print(f"Total plate crops: {total_detections}")
-    print(f"Annotated frames: {ANNOTATED_DIR}")
+    print(f"Vehicle crops processed: {total_vehicle_crops}")
+    print(f"Total plate detections: {total_detections}")
+    print(f"Annotated crops: {ANNOTATED_DIR}")
     print(f"Plate crops: {CROPS_DIR}")
     print(f"Detection metadata: {metadata_path}")
 

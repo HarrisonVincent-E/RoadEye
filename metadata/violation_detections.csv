@@ -1,0 +1,73 @@
+video_folder,frame_name,motorcycle_index,violation_types,rider_count,helmet_count,nohelmet_count,vehicle_crop
+001,frame_00000834.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00000834_vehicle_01.jpg
+001,frame_00000837.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00000837_vehicle_01.jpg
+001,frame_00000844.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00000844_vehicle_01.jpg
+001,frame_00000848.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00000848_vehicle_01.jpg
+001,frame_00000852.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00000852_vehicle_01.jpg
+001,frame_00000870.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00000870_vehicle_01.jpg
+001,frame_00000872.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00000872_vehicle_01.jpg
+001,frame_00005893.jpg,1,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00005893_vehicle_01.jpg
+001,frame_00011544.jpg,2,TRIPLE_RIDING,4,0,0,violations\vehicle_crops\001\frame_00011544_vehicle_02.jpg
+001,frame_00013116.jpg,4,TRIPLE_RIDING,4,0,0,violations\vehicle_crops\001\frame_00013116_vehicle_04.jpg
+001,frame_00013117.jpg,3,"NO_HELMET, TRIPLE_RIDING",4,0,1,violations\vehicle_crops\001\frame_00013117_vehicle_03.jpg
+001,frame_00013118.jpg,4,"NO_HELMET, TRIPLE_RIDING",4,0,1,violations\vehicle_crops\001\frame_00013118_vehicle_04.jpg
+001,frame_00013130.jpg,4,"NO_HELMET, TRIPLE_RIDING",5,0,1,violations\vehicle_crops\001\frame_00013130_vehicle_04.jpg
+001,frame_00013132.jpg,4,TRIPLE_RIDING,3,1,0,violations\vehicle_crops\001\frame_00013132_vehicle_04.jpg
+001,frame_00013135.jpg,2,TRIPLE_RIDING,3,1,1,violations\vehicle_crops\001\frame_00013135_vehicle_02.jpg
+001,frame_00013137.jpg,5,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00013137_vehicle_05.jpg
+001,frame_00013142.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00013142_vehicle_02.jpg
+001,frame_00013143.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00013143_vehicle_02.jpg
+001,frame_00013162.jpg,1,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00013162_vehicle_01.jpg
+001,frame_00013163.jpg,1,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00013163_vehicle_01.jpg
+001,frame_00013230.jpg,4,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00013230_vehicle_04.jpg
+001,frame_00013240.jpg,1,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00013240_vehicle_01.jpg
+001,frame_00013429.jpg,1,NO_HELMET,2,0,1,violations\vehicle_crops\001\frame_00013429_vehicle_01.jpg
+001,frame_00013431.jpg,1,NO_HELMET,2,0,1,violations\vehicle_crops\001\frame_00013431_vehicle_01.jpg
+001,frame_00013432.jpg,1,NO_HELMET,2,0,1,violations\vehicle_crops\001\frame_00013432_vehicle_01.jpg
+001,frame_00013433.jpg,1,NO_HELMET,2,0,1,violations\vehicle_crops\001\frame_00013433_vehicle_01.jpg
+001,frame_00015630.jpg,4,"NO_HELMET, TRIPLE_RIDING",6,0,3,violations\vehicle_crops\001\frame_00015630_vehicle_04.jpg
+001,frame_00015632.jpg,2,"NO_HELMET, TRIPLE_RIDING",6,0,2,violations\vehicle_crops\001\frame_00015632_vehicle_02.jpg
+001,frame_00015633.jpg,3,"NO_HELMET, TRIPLE_RIDING",4,0,1,violations\vehicle_crops\001\frame_00015633_vehicle_03.jpg
+001,frame_00017585.jpg,7,TRIPLE_RIDING,4,0,0,violations\vehicle_crops\001\frame_00017585_vehicle_07.jpg
+001,frame_00017780.jpg,2,NO_HELMET,2,0,1,violations\vehicle_crops\001\frame_00017780_vehicle_02.jpg
+001,frame_00017974.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00017974_vehicle_02.jpg
+001,frame_00017996.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00017996_vehicle_03.jpg
+001,frame_00018055.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018055_vehicle_02.jpg
+001,frame_00018056.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018056_vehicle_03.jpg
+001,frame_00018061.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018061_vehicle_03.jpg
+001,frame_00018062.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018062_vehicle_02.jpg
+001,frame_00018063.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018063_vehicle_02.jpg
+001,frame_00018064.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018064_vehicle_03.jpg
+001,frame_00018065.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018065_vehicle_02.jpg
+001,frame_00018066.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018066_vehicle_03.jpg
+001,frame_00018067.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018067_vehicle_03.jpg
+001,frame_00018693.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00018693_vehicle_01.jpg
+001,frame_00018697.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00018697_vehicle_02.jpg
+001,frame_00018699.jpg,1,NO_HELMET,0,0,1,violations\vehicle_crops\001\frame_00018699_vehicle_01.jpg
+001,frame_00022337.jpg,7,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00022337_vehicle_07.jpg
+001,frame_00022409.jpg,5,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00022409_vehicle_05.jpg
+001,frame_00022419.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00022419_vehicle_02.jpg
+001,frame_00022963.jpg,8,TRIPLE_RIDING,7,1,1,violations\vehicle_crops\001\frame_00022963_vehicle_08.jpg
+001,frame_00023410.jpg,5,TRIPLE_RIDING,6,0,0,violations\vehicle_crops\001\frame_00023410_vehicle_05.jpg
+001,frame_00023411.jpg,5,TRIPLE_RIDING,5,0,0,violations\vehicle_crops\001\frame_00023411_vehicle_05.jpg
+001,frame_00023507.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00023507_vehicle_03.jpg
+001,frame_00023508.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00023508_vehicle_03.jpg
+001,frame_00023509.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00023509_vehicle_02.jpg
+001,frame_00023514.jpg,2,TRIPLE_RIDING,4,0,0,violations\vehicle_crops\001\frame_00023514_vehicle_02.jpg
+001,frame_00023533.jpg,3,TRIPLE_RIDING,4,0,0,violations\vehicle_crops\001\frame_00023533_vehicle_03.jpg
+001,frame_00023534.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00023534_vehicle_03.jpg
+001,frame_00023548.jpg,4,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00023548_vehicle_04.jpg
+001,frame_00023557.jpg,2,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00023557_vehicle_02.jpg
+001,frame_00023595.jpg,3,TRIPLE_RIDING,4,0,0,violations\vehicle_crops\001\frame_00023595_vehicle_03.jpg
+001,frame_00023733.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00023733_vehicle_03.jpg
+001,frame_00024514.jpg,4,TRIPLE_RIDING,4,0,0,violations\vehicle_crops\001\frame_00024514_vehicle_04.jpg
+001,frame_00024515.jpg,5,"NO_HELMET, TRIPLE_RIDING",4,0,1,violations\vehicle_crops\001\frame_00024515_vehicle_05.jpg
+001,frame_00025371.jpg,7,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00025371_vehicle_07.jpg
+001,frame_00025420.jpg,7,"NO_HELMET, TRIPLE_RIDING",3,0,1,violations\vehicle_crops\001\frame_00025420_vehicle_07.jpg
+001,frame_00025474.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00025474_vehicle_03.jpg
+001,frame_00025559.jpg,4,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00025559_vehicle_04.jpg
+001,frame_00025573.jpg,6,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00025573_vehicle_06.jpg
+001,frame_00026077.jpg,4,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00026077_vehicle_04.jpg
+001,frame_00026088.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00026088_vehicle_03.jpg
+001,frame_00026114.jpg,3,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00026114_vehicle_03.jpg
+001,frame_00026114.jpg,4,TRIPLE_RIDING,3,0,0,violations\vehicle_crops\001\frame_00026114_vehicle_04.jpg
